@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,6 +7,7 @@ import '../painters/space_background_painter.dart';
 import '../painters/universe_painter.dart';
 import '../providers/universe_provider.dart';
 import '../providers/camera_provider.dart';
+import '../providers/selection_provider.dart';
 
 class UniverseCanvas extends ConsumerStatefulWidget {
   const UniverseCanvas({super.key});
@@ -23,6 +26,7 @@ class _UniverseCanvasState
   Widget build(BuildContext context) {
     final bodies = ref.watch(universeProvider);
     final camera = ref.watch(cameraProvider);
+    final selectedId = ref.watch(selectionProvider);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -34,6 +38,15 @@ class _UniverseCanvasState
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
 
+          // Body selection
+          onTapUp: (details) {
+            _handleBodySelection(
+              details.localPosition,
+              center,
+            );
+          },
+
+          // Camera gesture start
           onScaleStart: (details) {
             final current = ref.read(cameraProvider);
 
@@ -46,6 +59,7 @@ class _UniverseCanvasState
                     current.zoom;
           },
 
+          // Camera gesture update
           onScaleUpdate: (details) {
             final zoom = (_initialZoom * details.scale)
                 .clamp(
@@ -65,16 +79,60 @@ class _UniverseCanvasState
           },
 
           child: SizedBox.expand(
-            child: CustomPaint(
-              painter: SpaceBackgroundPainter(),
-              foregroundPainter: UniversePainter(
-                bodies: bodies,
-                camera: camera,
+            child: ClipRect(
+              child: CustomPaint(
+                painter: SpaceBackgroundPainter(),
+                foregroundPainter: UniversePainter(
+                  bodies: bodies,
+                  camera: camera,
+                  selectedBodyId: selectedId,
+                ),
               ),
             ),
           ),
         );
       },
     );
+  }
+
+  void _handleBodySelection(
+    Offset touchPosition,
+    Offset center,
+  ) {
+    final camera = ref.read(cameraProvider);
+    final bodies = ref.read(universeProvider);
+    final selection =
+        ref.read(selectionProvider.notifier);
+
+    final worldPosition =
+        (touchPosition - center - camera.offset) /
+            camera.zoom;
+
+    String? nearestBodyId;
+    double nearestDistance = double.infinity;
+
+    for (final body in bodies) {
+      final bodyPosition = Offset(body.x, body.y);
+
+      final distance =
+          (worldPosition - bodyPosition).distance;
+
+      final hitRadius = math.max(
+        body.radius,
+        22.0 / camera.zoom,
+      );
+
+      if (distance <= hitRadius &&
+          distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestBodyId = body.id;
+      }
+    }
+
+    if (nearestBodyId != null) {
+      selection.selectBody(nearestBodyId);
+    } else {
+      selection.clearSelection();
+    }
   }
 }
