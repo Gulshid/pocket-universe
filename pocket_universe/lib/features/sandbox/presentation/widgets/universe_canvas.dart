@@ -8,6 +8,7 @@ import '../painters/universe_painter.dart';
 import '../providers/universe_provider.dart';
 import '../providers/camera_provider.dart';
 import '../providers/selection_provider.dart';
+import '../providers/simulation_provider.dart';
 
 class UniverseCanvas extends ConsumerStatefulWidget {
   const UniverseCanvas({super.key});
@@ -27,6 +28,7 @@ class _UniverseCanvasState
     final bodies = ref.watch(universeProvider);
     final camera = ref.watch(cameraProvider);
     final selectedId = ref.watch(selectionProvider);
+    final simulation = ref.watch(simulationProvider);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -86,6 +88,7 @@ class _UniverseCanvasState
                   bodies: bodies,
                   camera: camera,
                   selectedBodyId: selectedId,
+                  trails: simulation.showTrails ? simulation.trails : const {},
                 ),
               ),
             ),

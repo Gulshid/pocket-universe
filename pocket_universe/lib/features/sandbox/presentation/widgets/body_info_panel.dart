@@ -104,15 +104,15 @@ class BodyInfoPanel extends ConsumerWidget {
           Row(
             children: [
               _infoItem(
-                'Mass',
+                'Mass (u)',
                 body.mass.toStringAsFixed(1),
               ),
               _infoItem(
-                'Radius',
+                'Radius (u)',
                 body.radius.toStringAsFixed(1),
               ),
               _infoItem(
-                'Speed',
+                'Speed (u/s)',
                 speed.toStringAsFixed(2),
               ),
             ],
