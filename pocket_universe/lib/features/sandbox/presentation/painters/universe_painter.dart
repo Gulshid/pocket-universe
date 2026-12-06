@@ -7,10 +7,12 @@ import '../providers/camera_provider.dart';
 class UniversePainter extends CustomPainter {
   final List<CelestialBody> bodies;
   final CameraState camera;
+  final String? selectedBodyId;
 
   UniversePainter({
     required this.bodies,
     required this.camera,
+    this.selectedBodyId,
   });
 
   @override
@@ -49,7 +51,7 @@ class UniversePainter extends CustomPainter {
         );
       }
 
-      // Body gradient
+      // Celestial body
       final bodyPaint = Paint()
         ..shader = RadialGradient(
           center: const Alignment(-0.4, -0.4),
@@ -71,12 +73,23 @@ class UniversePainter extends CustomPainter {
         bodyPaint,
       );
 
-      // Body name
+      // Selection indicator
+      if (body.id == selectedBodyId) {
+        _drawSelectionRing(
+          canvas,
+          position,
+          body.radius,
+        );
+      }
+
+      // Body label
       final textPainter = TextPainter(
         text: TextSpan(
           text: body.name,
           style: TextStyle(
-            color: Colors.white70,
+            color: body.id == selectedBodyId
+                ? const Color(0xFF22D3EE)
+                : Colors.white70,
             fontSize: 11 / camera.zoom,
           ),
         ),
@@ -89,7 +102,7 @@ class UniversePainter extends CustomPainter {
           position.dx - textPainter.width / 2,
           position.dy +
               body.radius +
-              (8 / camera.zoom),
+              (12 / camera.zoom),
         ),
       );
 
@@ -99,12 +112,42 @@ class UniversePainter extends CustomPainter {
     canvas.restore();
   }
 
+  void _drawSelectionRing(
+    Canvas canvas,
+    Offset position,
+    double radius,
+  ) {
+    final ringPaint = Paint()
+      ..color = const Color(0xFF22D3EE)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5 / camera.zoom;
+
+    canvas.drawCircle(
+      position,
+      radius + (6 / camera.zoom),
+      ringPaint,
+    );
+
+    final outerPaint = Paint()
+      ..color = const Color(0xFF22D3EE)
+          .withValues(alpha: 0.2)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1 / camera.zoom;
+
+    canvas.drawCircle(
+      position,
+      radius + (10 / camera.zoom),
+      outerPaint,
+    );
+  }
+
   @override
   bool shouldRepaint(
     covariant UniversePainter oldDelegate,
   ) {
     return oldDelegate.bodies != bodies ||
         oldDelegate.camera.offset != camera.offset ||
-        oldDelegate.camera.zoom != camera.zoom;
+        oldDelegate.camera.zoom != camera.zoom ||
+        oldDelegate.selectedBodyId != selectedBodyId;
   }
 }
