@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/selection_provider.dart';
 import '../providers/camera_provider.dart';
+import 'world_builder.dart';
 
 class BodyInfoPanel extends ConsumerWidget {
   const BodyInfoPanel({super.key});
@@ -133,8 +134,14 @@ class BodyInfoPanel extends ConsumerWidget {
             ],
           ),
 
-          const SizedBox(height: 16),
-
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, children: [
+            OutlinedButton.icon(onPressed: () => WorldBuilder.edit(context, ref, existing: body),
+              icon: const Icon(Icons.edit), label: const Text('Edit')),
+            OutlinedButton.icon(onPressed: () => WorldBuilder.remove(context, ref, body),
+              icon: const Icon(Icons.delete_outline), label: const Text('Delete')),
+          ]),
+          const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(

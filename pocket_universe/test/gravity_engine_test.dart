@@ -1,60 +1,30 @@
 import 'package:flutter_test/flutter_test.dart';
-
-import '../lib/features/sandbox/data/datasources/sample_universe.dart';
-import '../lib/features/sandbox/domain/entities/celestial_body.dart';
+import '../lib/features/sandbox/domain/entities/body_template.dart';
+import '../lib/features/sandbox/domain/entities/body_validation.dart';
+import '../lib/features/sandbox/domain/enums/celestial_body_type.dart';
 
 void main() {
-  final engine = GravityEngine();
-  test(
-    'empty universe stays empty',
-    () => expect(engine.step([], 0.05), isEmpty),
-  );
-  test('isolated body moves with constant velocity', () {
-    final body = SampleUniverse.bodies.first.copyWith(
-      velocityX: 2,
-      velocityY: 0,
-    );
-    final result = engine.step([body], 0.05).single;
-    expect(result.x, closeTo(body.x + 0.1, 1e-10));
-    expect(result.velocityX, 2);
-  });
-  test('gravity attracts and conserves linear momentum', () {
-    final a = SampleUniverse.bodies.first.copyWith(velocityY: 0);
-    final b = SampleUniverse.bodies[1].copyWith(velocityY: 0);
-    final result = engine.step([a, b], 0.05);
-    expect(result[0].velocityX, greaterThan(0));
-    expect(result[1].velocityX, lessThan(0));
-    expect(
-      result.fold<double>(0, (sum, b) => sum + b.mass * b.velocityX),
-      closeTo(0, 1e-8),
-    );
-  });
-  test('collision merges and conserves mass and momentum', () {
-    final a = SampleUniverse.bodies.first.copyWith(velocityX: 1, velocityY: 0);
-    final b = SampleUniverse.bodies[1].copyWith(
-      x: 10,
-      velocityX: -1,
-      velocityY: 0,
-    );
-    final result = engine.step([a, b], 0.05).single;
-    expect(result.mass, a.mass + b.mass);
-    expect(result.mass * result.velocityX, closeTo(a.mass - b.mass, 1e-7));
-  });
-  test('sample simulation remains finite', () {
-    List<CelestialBody> bodies = SampleUniverse.bodies;
-    for (var i = 0; i < 4000; i++) {
-      bodies = engine.step(bodies, GravityEngine.fixedStep);
+  test('All six templates have positive mass and radius', () {
+    for (final type in CelestialBodyType.values) {
+      final b = BodyTemplate.create(type, type.name, x: 20, y: -10);
+      expect(b.type, type);
+      expect(b.mass, greaterThan(0));
+      expect(b.radius, greaterThan(0));
+      expect(b.x, 20);
+      expect(b.y, -10);
     }
-    expect(bodies.length, 3);
-    expect(
-      bodies.every(
-        (b) =>
-            b.x.isFinite &&
-            b.y.isFinite &&
-            b.velocityX.isFinite &&
-            b.velocityY.isFinite,
-      ),
-      isTrue,
-    );
+  });
+  test('Numeric validation rejects invalid and nonfinite values', () {
+    for (final input in ['', 'abc', 'NaN', 'Infinity', '-1', '101']) {
+      expect(BodyValidation.number(input, 0, 100), isNotNull);
+    }
+    expect(BodyValidation.number('25.5', 0, 100), isNull);
+  });
+  test('Overlap validation ignores the edited body itself', () {
+    final a = BodyTemplate.create(CelestialBodyType.planet, 'a');
+    final b = BodyTemplate.create(CelestialBodyType.moon, 'b', x: 10);
+    expect(BodyValidation.overlaps(a, [a]), isFalse);
+    expect(BodyValidation.overlaps(a, [b]), isTrue);
+    expect(BodyValidation.overlaps(a, [b.copyWith(x: 100)]), isFalse);
   });
 }

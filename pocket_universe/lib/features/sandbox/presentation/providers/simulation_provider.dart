@@ -1,4 +1,6 @@
 import 'dart:ui';
+import '../../domain/entities/celestial_body.dart';
+import '../../data/datasources/sample_universe.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/physics/gravity_engine.dart';
 import 'universe_provider.dart';
@@ -24,6 +26,9 @@ final simulationProvider = NotifierProvider<SimulationNotifier, SimulationState>
 
 class SimulationNotifier extends Notifier<SimulationState> {
   final _engine = GravityEngine();
+  List<CelestialBody> _initialBodies = SampleUniverse.bodies;
+  double _initialZoom = 0.55;
+  String? experimentTitle;
   double _accumulator = 0;
   double _trailClock = 0;
   static const _maxTrailPoints = 400;
@@ -35,7 +40,24 @@ class SimulationNotifier extends Notifier<SimulationState> {
     final trails = Map<String, List<Offset>>.of(state.trails)..remove(id);
     state = state.copyWith(trails: Map.unmodifiable(trails));
   }
+  void loadWorld(List<CelestialBody> bodies, {double zoom = 0.55, String? title}) {
+    _initialBodies = List.unmodifiable(bodies);
+    _initialZoom = zoom;
+    experimentTitle = title;
+    restartWorld();
+  }
+  void restartWorld() {
+    _accumulator = 0;
+    _trailClock = 0;
+    ref.read(universeProvider.notifier).replaceBodies(_initialBodies);
+    ref.read(selectionProvider.notifier).clearSelection();
+    ref.read(cameraProvider.notifier).setCamera(offset: Offset.zero, zoom: _initialZoom);
+    state = const SimulationState();
+  }
   void clearWorld() {
+    _initialBodies = const [];
+    _initialZoom = 0.55;
+    experimentTitle = null;
     _accumulator = 0;
     _trailClock = 0;
     ref.read(universeProvider.notifier).clearUniverse();
@@ -46,14 +68,7 @@ class SimulationNotifier extends Notifier<SimulationState> {
   void toggleRunning() => state = state.copyWith(running: !state.running);
   void setSpeed(double speed) => state = state.copyWith(speed: speed.clamp(0.25, 4).toDouble());
   void toggleTrails() => state = state.copyWith(showTrails: !state.showTrails);
-  void reset() {
-    _accumulator = 0;
-    _trailClock = 0;
-    ref.read(universeProvider.notifier).resetUniverse();
-    ref.read(selectionProvider.notifier).clearSelection();
-    ref.read(cameraProvider.notifier).resetCamera();
-    state = const SimulationState();
-  }
+  void reset() => loadWorld(SampleUniverse.bodies);
   void advance(double realSeconds) {
     if (!state.running || realSeconds <= 0) return;
     _accumulator += realSeconds.clamp(0.0, 0.1).toDouble() * state.speed * 10;

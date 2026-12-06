@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/simulation_provider.dart';
 
+
 class SimulationControls extends ConsumerWidget {
   const SimulationControls({super.key});
   @override
@@ -21,7 +22,11 @@ class SimulationControls extends ConsumerWidget {
             IconButton(tooltip: 'Single physics step',
               onPressed: state.running ? null : controller.stepOnce,
               icon: const Icon(Icons.skip_next)),
-            IconButton(tooltip: 'Reset simulation', onPressed: controller.reset,
+            IconButton(tooltip: 'Restart loaded world', onPressed: () async {
+              controller.pause();
+              final ok = await showDialog<bool>(context: context, builder: (c) => AlertDialog(title: const Text('Restart loaded world?'), content: const Text('Current edits and motion will be discarded.'), actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Restart'))]));
+              if (context.mounted && ok == true) controller.restartWorld();
+            },
               icon: const Icon(Icons.restart_alt)),
             IconButton(tooltip: state.showTrails ? 'Hide trails' : 'Show trails',
               onPressed: controller.toggleTrails,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../widgets/visualization_sheet.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/selection_provider.dart';
@@ -53,14 +55,19 @@ class _SandboxScreenState extends ConsumerState<SandboxScreen>
   Widget build(BuildContext context) {
     final hasSelection = ref.watch(selectedBodyProvider.select((body) => body != null));
     return Scaffold(
-      appBar: AppBar(title: const Text('Universe Sandbox'), actions: [
+      appBar: AppBar(title: const Text('Universe Sandbox'), leading: IconButton(icon: const Icon(Icons.home_outlined), tooltip: 'Home', onPressed: () { ref.read(simulationProvider.notifier).pause(); context.go('/'); }), actions: [
+        IconButton(icon: const Icon(Icons.tune), tooltip: 'Visualization', onPressed: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => const VisualizationSheet())),
         IconButton(tooltip: 'Add body', icon: const Icon(Icons.add_circle_outline),
           onPressed: () => WorldBuilder.edit(context, ref)),
         PopupMenuButton<String>(onSelected: (value) {
+          if (value == 'experiments') { ref.read(simulationProvider.notifier).pause(); context.push('/experiments'); }
+          if (value == 'restart') ref.read(simulationProvider.notifier).restartWorld();
           if (value == 'browse') WorldBuilder.browse(context, ref);
           if (value == 'clear') WorldBuilder.clear(context, ref);
           if (value == 'reset') WorldBuilder.reset(context, ref);
         }, itemBuilder: (_) => const [
+          PopupMenuItem(value: 'experiments', child: Text('Experiments')),
+          PopupMenuItem(value: 'restart', child: Text('Restart loaded preset')),
           PopupMenuItem(value: 'browse', child: Text('Body list')),
           PopupMenuItem(value: 'clear', child: Text('New empty universe')),
           PopupMenuItem(value: 'reset', child: Text('Restore sample universe')),

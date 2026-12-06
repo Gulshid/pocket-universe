@@ -9,6 +9,8 @@ import '../providers/universe_provider.dart';
 import '../providers/camera_provider.dart';
 import '../providers/selection_provider.dart';
 import '../providers/simulation_provider.dart';
+import 'world_builder.dart';
+import '../providers/visualization_provider.dart';
 
 class UniverseCanvas extends ConsumerStatefulWidget {
   const UniverseCanvas({super.key});
@@ -29,6 +31,7 @@ class _UniverseCanvasState
     final camera = ref.watch(cameraProvider);
     final selectedId = ref.watch(selectionProvider);
     final simulation = ref.watch(simulationProvider);
+    final visualization = ref.watch(visualizationProvider);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -40,6 +43,11 @@ class _UniverseCanvasState
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
 
+          onLongPressStart: (details) {
+            final current = ref.read(cameraProvider);
+            final position = (details.localPosition - center - current.offset) / current.zoom;
+            WorldBuilder.edit(context, ref, position: position);
+          },
           // Body selection
           onTapUp: (details) {
             _handleBodySelection(
@@ -86,6 +94,7 @@ class _UniverseCanvasState
                 painter: SpaceBackgroundPainter(),
                 foregroundPainter: UniversePainter(
                   bodies: bodies,
+                  visualization: visualization,
                   camera: camera,
                   selectedBodyId: selectedId,
                   trails: simulation.showTrails ? simulation.trails : const {},
