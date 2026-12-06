@@ -24,6 +24,10 @@ class HomeScreen extends ConsumerWidget {
         ref.read(simulationProvider.notifier).clearWorld();
         context.push('/sandbox');
       }, icon: const Icon(Icons.add), label: const Text('New empty universe')),
+      const SizedBox(height: 12),
+      OutlinedButton.icon(onPressed: () => context.push('/saved'), icon: const Icon(Icons.folder_open), label: const Text('Saved worlds')),
+      const SizedBox(height: 12),
+      OutlinedButton.icon(onPressed: () => context.push('/settings'), icon: const Icon(Icons.settings), label: const Text('Settings')),
       const SizedBox(height: 24),
       const Text('Offline Newtonian physics sandbox • Fictional scaled units • No network required', style: TextStyle(color: Colors.white54)),
     ])));
