@@ -40,7 +40,7 @@ class WorldStore {
     final ids = <String>[];
     await for (final entry in directory.list()) {
       final name = entry.uri.pathSegments.last;
-      if (entry is File && name.endsWith('.json') && name != 'settings.json' && name != 'autosave.json') ids.add(name.substring(0,name.length-5));
+      if (entry is File && name.endsWith('.json') && name != 'settings.json' && name != 'autosave.json' && name != 'welcome_seen.json') ids.add(name.substring(0,name.length-5));
     }
     ids.sort(); return ids;
   }

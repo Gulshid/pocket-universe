@@ -1,3 +1,4 @@
+import '../../../shared/widgets/universe_brand.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +9,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(body: SafeArea(child: ListView(padding: const EdgeInsets.all(24), children: [
-      Container(height: 240, decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), gradient: const RadialGradient(colors: [Color(0xFF373D87), Color(0xFF10162D), Color(0xFF080C19)])), child: const Center(child: Icon(Icons.public, size: 120, color: Color(0xFF81C9FF)))),
+      Container(height: 240, decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), gradient: const RadialGradient(colors: [Color(0xFF373D87), Color(0xFF10162D), Color(0xFF080C19)])), child: const Center(child: UniverseBrand(size: 210))),
       const SizedBox(height: 24),
       Text('PocketUniverse', style: Theme.of(context).textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.bold)),
       const SizedBox(height: 8),
@@ -28,6 +29,10 @@ class HomeScreen extends ConsumerWidget {
       OutlinedButton.icon(onPressed: () => context.push('/saved'), icon: const Icon(Icons.folder_open), label: const Text('Saved worlds')),
       const SizedBox(height: 12),
       OutlinedButton.icon(onPressed: () => context.push('/settings'), icon: const Icon(Icons.settings), label: const Text('Settings')),
+      const SizedBox(height: 12),
+      OutlinedButton.icon(onPressed: () => context.push('/guide'), icon: const Icon(Icons.menu_book), label: const Text('User guide')),
+      const SizedBox(height: 12),
+      OutlinedButton.icon(onPressed: () => context.push('/about'), icon: const Icon(Icons.info_outline), label: const Text('About PocketUniverse')),
       const SizedBox(height: 24),
       const Text('Offline Newtonian physics sandbox • Fictional scaled units • No network required', style: TextStyle(color: Colors.white54)),
     ])));

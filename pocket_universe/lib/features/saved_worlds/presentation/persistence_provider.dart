@@ -37,6 +37,12 @@ class Persistence {
     _queue = task.then<void>((_) {}, onError: (Object e, StackTrace s) {});
     return task;
   }
+  Future<void> clearRecovery() async {
+    final store = ref.read(worldStoreProvider.future);
+    final task = _queue.then((_) async { await (await store).delete('autosave'); });
+    _queue = task.then<void>((_) {}, onError: (Object e, StackTrace s) {});
+    await task;
+  }
   Future<void> saveSettings() async {
     final v = ref.read(visualizationProvider);
     final values = {'labels':v.labels,'velocity':v.velocity,'gravity':v.gravity,'grid':v.grid,'detailed':v.detailed,'autosave':ref.read(autosaveProvider)};
