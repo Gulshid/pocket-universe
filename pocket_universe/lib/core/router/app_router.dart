@@ -1,3 +1,4 @@
+import '../../features/guide/presentation/guide_screen.dart';
 import '../../features/saved_worlds/presentation/saved_worlds_screen.dart';
 import '../../features/saved_worlds/presentation/storage_settings_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
@@ -7,9 +8,13 @@ import 'package:go_router/go_router.dart';
 import '../../features/sandbox/presentation/screens/sandbox_screen.dart';
 
 class AppRouter {
-  static final GoRouter router = GoRouter(
-    initialLocation: '/',
+  static GoRouter create({bool showWelcome = false}) => GoRouter(
+    initialLocation: showWelcome ? '/welcome' : '/',
     routes: [
+      GoRoute(path: '/welcome', builder: (context, state) => const OnboardingScreen()),
+      GoRoute(path: '/guide', builder: (context, state) => const GuideScreen()),
+      GoRoute(path: '/about', builder: (context, state) => const AboutScreen()),
+      GoRoute(path: '/privacy', builder: (context, state) => const PrivacyScreen()),
       GoRoute(path: '/saved', builder: (context, state) => const SavedWorldsScreen()),
       GoRoute(path: '/settings', builder: (context, state) => const StorageSettingsScreen()),
       GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
