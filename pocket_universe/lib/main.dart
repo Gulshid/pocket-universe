@@ -9,5 +9,7 @@ Future<void> main() async {
 
   final container = ProviderContainer();
   try { await container.read(persistenceProvider).loadSettings(); } catch (e) { debugPrint('Settings load failed: $e'); }
-  runApp(UncontrolledProviderScope(container: container, child: const PocketUniverseApp()));
+  var showWelcome = false;
+  try { showWelcome = await (await container.read(worldStoreProvider.future)).read('welcome_seen') != 'true'; } catch (e) { debugPrint('Welcome preference unavailable: $e'); }
+  runApp(UncontrolledProviderScope(container: container, child: PocketUniverseApp(showWelcome: showWelcome)));
 }
