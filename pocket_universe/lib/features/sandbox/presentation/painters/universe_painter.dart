@@ -8,11 +8,13 @@ class UniversePainter extends CustomPainter {
   final List<CelestialBody> bodies;
   final CameraState camera;
   final String? selectedBodyId;
+  final Map<String, List<Offset>> trails;
 
   UniversePainter({
     required this.bodies,
     required this.camera,
     this.selectedBodyId,
+    this.trails = const {},
   });
 
   @override
@@ -30,6 +32,20 @@ class UniversePainter extends CustomPainter {
     );
 
     canvas.scale(camera.zoom);
+
+    for (final body in bodies) {
+      final points = trails[body.id];
+      if (points == null || points.length < 2) continue;
+      final path = Path()..moveTo(points.first.dx, points.first.dy);
+      for (final point in points.skip(1)) {
+        path.lineTo(point.dx, point.dy);
+      }
+      path.lineTo(body.x, body.y);
+      canvas.drawPath(path, Paint()
+        ..color = Color(body.colorValue).withValues(alpha: 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2 / camera.zoom);
+    }
 
     for (final body in bodies) {
       final position = Offset(body.x, body.y);
@@ -148,6 +164,7 @@ class UniversePainter extends CustomPainter {
     return oldDelegate.bodies != bodies ||
         oldDelegate.camera.offset != camera.offset ||
         oldDelegate.camera.zoom != camera.zoom ||
-        oldDelegate.selectedBodyId != selectedBodyId;
+        oldDelegate.selectedBodyId != selectedBodyId ||
+        oldDelegate.trails != trails;
   }
 }
