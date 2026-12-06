@@ -7,7 +7,7 @@ class CameraState {
 
   const CameraState({
     this.offset = Offset.zero,
-    this.zoom = 1.0,
+    this.zoom = 0.55,
   });
 
   CameraState copyWith({
