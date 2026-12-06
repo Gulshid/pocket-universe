@@ -14,6 +14,10 @@ class UniverseNotifier extends Notifier<List<CelestialBody>> {
     return SampleUniverse.bodies;
   }
 
+  void replaceBodies(List<CelestialBody> bodies) {
+    state = List.unmodifiable(bodies);
+  }
+
   void addBody(CelestialBody body) {
     state = [...state, body];
   }
