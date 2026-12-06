@@ -41,6 +41,18 @@ class CameraNotifier extends Notifier<CameraState> {
     );
   }
 
+  void focusOnBody({
+  required double x,
+  required double y,
+}) {
+  state = state.copyWith(
+    offset: Offset(
+      -x * state.zoom,
+      -y * state.zoom,
+    ),
+  );
+}
+
   void setCamera({
     required Offset offset,
     required double zoom,
