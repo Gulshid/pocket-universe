@@ -1,3 +1,4 @@
+import '../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,13 +57,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       Align(alignment: Alignment.centerRight, child: TextButton(onPressed: _busy ? null : _finish, child: const Text('Skip'))),
       const Center(child: UniverseBrand(size: 200)),
       const SizedBox(height: 24),
-      Icon(page.$3, color: const Color(0xFF22D3EE), size: 36),
+      Icon(page.$3, color: AppTheme.secondary, size: 36),
       const SizedBox(height: 16),
       Text(page.$1, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height: 12),
       Text(page.$2, textAlign: TextAlign.center),
       const SizedBox(height: 32),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [for (var i=0;i<_pages.length;i++) AnimatedContainer(duration: const Duration(milliseconds: 180), margin: const EdgeInsets.all(4), width: i==_index?24:8, height: 8, decoration: BoxDecoration(color: i==_index?const Color(0xFF22D3EE):Colors.white24,borderRadius: BorderRadius.circular(8)))]),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [for (var i=0;i<_pages.length;i++) AnimatedContainer(duration: const Duration(milliseconds: 180), margin: const EdgeInsets.all(4), width: i==_index?24:8, height: 8, decoration: BoxDecoration(color: i==_index?AppTheme.secondary:AppTheme.outline,borderRadius: BorderRadius.circular(8)))]),
       const SizedBox(height: 24),
       FilledButton(onPressed: _busy ? null : () { if (_index == _pages.length-1) { _finish(); } else { setState(() => _index++); } }, child: Text(_index == _pages.length-1 ? 'Start exploring' : 'Next')),
       if (_index>0) TextButton(onPressed: _busy?null:()=>setState(()=>_index--), child: const Text('Back')),

@@ -1,3 +1,4 @@
+import '../../../../core/theme/app_theme.dart';
 import 'dart:async';
 import '../../../saved_worlds/presentation/persistence_provider.dart';
 import '../../../saved_worlds/presentation/saved_worlds_screen.dart';
@@ -101,7 +102,7 @@ class _SandboxScreenState extends ConsumerState<SandboxScreen>
         Expanded(child: Stack(children: [
           const Positioned.fill(child: UniverseCanvas()),
           Positioned(left: 12, top: 12, child: Material(
-            color: const Color(0xFF141E32), borderRadius: BorderRadius.circular(8),
+            color: AppTheme.surface, borderRadius: BorderRadius.circular(8),
             child: Padding(padding: const EdgeInsets.all(8), child: Text(
               '${ref.watch(universeProvider.select((b) => b.length))} bodies · Long press to add',
               style: const TextStyle(fontSize: 11)))),

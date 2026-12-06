@@ -1,3 +1,4 @@
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/simulation_provider.dart';
@@ -11,7 +12,7 @@ class SimulationControls extends ConsumerWidget {
     final controller = ref.read(simulationProvider.notifier);
     final speeds = <double>{0.25, 0.5, 1.0, 2.0, 4.0, state.speed}.toList()..sort();
     return Material(
-      color: const Color(0xFF141E32),
+      color: AppTheme.surface,
       borderRadius: BorderRadius.circular(14),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -31,14 +32,14 @@ class SimulationControls extends ConsumerWidget {
               icon: const Icon(Icons.restart_alt)),
             IconButton(tooltip: state.showTrails ? 'Hide trails' : 'Show trails',
               onPressed: controller.toggleTrails,
-              icon: Icon(Icons.timeline, color: state.showTrails ? const Color(0xFF22D3EE) : Colors.white54)),
+              icon: Icon(Icons.timeline, color: state.showTrails ? AppTheme.secondary : AppTheme.textMuted)),
             DropdownButton<double>(value: state.speed, isDense: true,
               items: [for (final speed in speeds)
                 DropdownMenuItem(value: speed, child: Text('${speed}x'))],
               onChanged: (value) { if (value != null) controller.setSpeed(value); }),
           ]),
           Text('Simulation time: ${state.elapsed.toStringAsFixed(1)} s',
-            style: const TextStyle(color: Colors.white70, fontSize: 11)),
+            style: const TextStyle(color: AppTheme.textSecondary, fontSize: 11)),
         ]),
       ),
     );

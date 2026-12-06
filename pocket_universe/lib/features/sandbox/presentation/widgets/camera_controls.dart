@@ -1,3 +1,4 @@
+import '../../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -41,7 +42,7 @@ class CameraControls extends ConsumerWidget {
         Text(
           '${camera.zoom.toStringAsFixed(1)}x',
           style: const TextStyle(
-            color: Colors.white70,
+            color: AppTheme.textSecondary,
             fontSize: 12,
           ),
         ),
@@ -56,10 +57,10 @@ class CameraControls extends ConsumerWidget {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF141E32),
+        color: AppTheme.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Colors.white12,
+          color: AppTheme.border,
         ),
       ),
       child: IconButton(
@@ -67,7 +68,7 @@ class CameraControls extends ConsumerWidget {
         onPressed: onPressed,
         icon: Icon(
           icon,
-          color: Colors.white,
+          color: AppTheme.text,
         ),
       ),
     );

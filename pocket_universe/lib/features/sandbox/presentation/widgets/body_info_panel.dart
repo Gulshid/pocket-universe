@@ -1,3 +1,4 @@
+import '../../../../core/theme/app_theme.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -26,10 +27,10 @@ class BodyInfoPanel extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF141E32),
+        color: AppTheme.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: Colors.white12,
+          color: AppTheme.border,
         ),
       ),
       child: Column(
@@ -65,7 +66,7 @@ class BodyInfoPanel extends ConsumerWidget {
                     Text(
                       body.name,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppTheme.text,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -73,7 +74,7 @@ class BodyInfoPanel extends ConsumerWidget {
                     Text(
                       body.type.name.toUpperCase(),
                       style: const TextStyle(
-                        color: Color(0xFF22D3EE),
+                        color: AppTheme.secondary,
                         fontSize: 11,
                         letterSpacing: 1.5,
                       ),
@@ -91,14 +92,14 @@ class BodyInfoPanel extends ConsumerWidget {
                 },
                 icon: const Icon(
                   Icons.close,
-                  color: Colors.white70,
+                  color: AppTheme.textSecondary,
                 ),
               ),
             ],
           ),
 
           const Divider(
-            color: Colors.white12,
+            color: AppTheme.border,
             height: 24,
           ),
 
@@ -138,7 +139,7 @@ class BodyInfoPanel extends ConsumerWidget {
           Wrap(spacing: 8, children: [
             OutlinedButton.icon(onPressed: () => WorldBuilder.edit(context, ref, existing: body),
               icon: const Icon(Icons.edit), label: const Text('Edit')),
-            OutlinedButton.icon(onPressed: () => WorldBuilder.remove(context, ref, body),
+            OutlinedButton.icon(style: OutlinedButton.styleFrom(foregroundColor: AppTheme.error), onPressed: () => WorldBuilder.remove(context, ref, body),
               icon: const Icon(Icons.delete_outline), label: const Text('Delete')),
           ]),
           const SizedBox(height: 8),
@@ -146,9 +147,8 @@ class BodyInfoPanel extends ConsumerWidget {
             width: double.infinity,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor:
-                    const Color(0xFF6366F1),
-                foregroundColor: Colors.white,
+                backgroundColor: AppTheme.primary,
+                foregroundColor: AppTheme.onPrimary,
               ),
               onPressed: () {
                 ref
@@ -177,7 +177,7 @@ class BodyInfoPanel extends ConsumerWidget {
           Text(
             label,
             style: const TextStyle(
-              color: Colors.white54,
+              color: AppTheme.textMuted,
               fontSize: 11,
             ),
           ),
@@ -185,7 +185,7 @@ class BodyInfoPanel extends ConsumerWidget {
           Text(
             value,
             style: const TextStyle(
-              color: Colors.white,
+              color: AppTheme.text,
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),

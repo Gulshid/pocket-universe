@@ -1,3 +1,4 @@
+import '../../../../core/theme/app_theme.dart';
 import 'dart:math' as math;
 import '../providers/visualization_provider.dart';
 import '../../domain/physics/gravity_engine.dart';
@@ -112,7 +113,7 @@ class UniversePainter extends CustomPainter {
 
       if (visualization.detailed) _drawSurface(canvas, body, position, color);
       if (visualization.velocity) {
-        _arrow(canvas, position, Offset(body.velocityX, body.velocityY), const Color(0xFF22D3EE), 5);
+        _arrow(canvas, position, Offset(body.velocityX, body.velocityY), AppTheme.velocityVector, 5);
       }
       if (visualization.gravity) {
         var acceleration = Offset.zero;
@@ -122,7 +123,7 @@ class UniversePainter extends CustomPainter {
           final r2 = delta.distanceSquared + GravityEngine.softening * GravityEngine.softening;
           acceleration += delta * (GravityEngine.gravitationalConstant * other.mass / (r2 * math.sqrt(r2)));
         }
-        _arrow(canvas, position, acceleration, const Color(0xFFFFB74D), 70);
+        _arrow(canvas, position, acceleration, AppTheme.gravityVector, 70);
       }
       // Selection indicator
       if (body.id == selectedBodyId) {
@@ -140,8 +141,8 @@ class UniversePainter extends CustomPainter {
           text: body.name,
           style: TextStyle(
             color: body.id == selectedBodyId
-                ? const Color(0xFF22D3EE)
-                : Colors.white70,
+                ? AppTheme.secondary
+                : AppTheme.textSecondary,
             fontSize: 11 / camera.zoom,
           ),
         ),
@@ -201,7 +202,7 @@ class UniversePainter extends CustomPainter {
   void _drawSurface(Canvas canvas, CelestialBody body, Offset p, Color color) {
     final r = body.radius;
     if (body.type == CelestialBodyType.blackHole) {
-      canvas.drawCircle(p, r*.92, Paint()..color = const Color(0xFF02030A));
+      canvas.drawCircle(p, r*.92, Paint()..color = AppTheme.spaceBlack);
       canvas.drawCircle(p, r, Paint()..color = color..style = PaintingStyle.stroke..strokeWidth = r*.12);
       return;
     }
@@ -222,7 +223,7 @@ class UniversePainter extends CustomPainter {
     double radius,
   ) {
     final ringPaint = Paint()
-      ..color = const Color(0xFF22D3EE)
+      ..color = AppTheme.secondary
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5 / camera.zoom;
 
@@ -233,7 +234,7 @@ class UniversePainter extends CustomPainter {
     );
 
     final outerPaint = Paint()
-      ..color = const Color(0xFF22D3EE)
+      ..color = AppTheme.secondary
           .withValues(alpha: 0.2)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1 / camera.zoom;

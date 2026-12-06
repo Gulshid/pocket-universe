@@ -1,3 +1,4 @@
+import '../../../../core/theme/app_theme.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 
@@ -5,7 +6,7 @@ class SpaceBackgroundPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final backgroundPaint = Paint()
-      ..color = const Color(0xFF080C19);
+      ..color = AppTheme.background;
 
     canvas.drawRect(
       Offset.zero & size,
