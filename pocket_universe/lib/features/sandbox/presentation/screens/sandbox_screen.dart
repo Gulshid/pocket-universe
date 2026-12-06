@@ -7,6 +7,8 @@ import '../widgets/universe_canvas.dart';
 import '../widgets/camera_controls.dart';
 import '../widgets/body_info_panel.dart';
 import '../widgets/simulation_controls.dart';
+import '../widgets/world_builder.dart';
+import '../providers/universe_provider.dart';
 
 class SandboxScreen extends ConsumerStatefulWidget {
   const SandboxScreen({super.key});
@@ -51,11 +53,29 @@ class _SandboxScreenState extends ConsumerState<SandboxScreen>
   Widget build(BuildContext context) {
     final hasSelection = ref.watch(selectedBodyProvider.select((body) => body != null));
     return Scaffold(
-      appBar: AppBar(title: const Text('Universe Sandbox'), centerTitle: true),
+      appBar: AppBar(title: const Text('Universe Sandbox'), actions: [
+        IconButton(tooltip: 'Add body', icon: const Icon(Icons.add_circle_outline),
+          onPressed: () => WorldBuilder.edit(context, ref)),
+        PopupMenuButton<String>(onSelected: (value) {
+          if (value == 'browse') WorldBuilder.browse(context, ref);
+          if (value == 'clear') WorldBuilder.clear(context, ref);
+          if (value == 'reset') WorldBuilder.reset(context, ref);
+        }, itemBuilder: (_) => const [
+          PopupMenuItem(value: 'browse', child: Text('Body list')),
+          PopupMenuItem(value: 'clear', child: Text('New empty universe')),
+          PopupMenuItem(value: 'reset', child: Text('Restore sample universe')),
+        ]),
+      ]),
       body: SafeArea(top: false, child: Column(children: [
-        const Expanded(child: Stack(children: [
-          Positioned.fill(child: UniverseCanvas()),
-          Positioned(right: 12, bottom: 12, child: CameraControls()),
+        Expanded(child: Stack(children: [
+          const Positioned.fill(child: UniverseCanvas()),
+          Positioned(left: 12, top: 12, child: Material(
+            color: const Color(0xFF141E32), borderRadius: BorderRadius.circular(8),
+            child: Padding(padding: const EdgeInsets.all(8), child: Text(
+              '${ref.watch(universeProvider.select((b) => b.length))} bodies · Long press to add',
+              style: const TextStyle(fontSize: 11)))),
+          ),
+          const Positioned(right: 12, bottom: 12, child: CameraControls()),
         ])),
         if (hasSelection)
           const Flexible(flex: 1, child: SingleChildScrollView(
