@@ -46,6 +46,10 @@ class SimulationNotifier extends Notifier<SimulationState> {
     experimentTitle = title;
     restartWorld();
   }
+  void restoreSnapshot(List<CelestialBody> bodies, {required double elapsed, required double zoom, required double speed, required bool showTrails, required String title}) {
+    loadWorld(bodies, zoom: zoom, title: title);
+    state = state.copyWith(elapsed: elapsed, speed: speed, showTrails: showTrails);
+  }
   void restartWorld() {
     _accumulator = 0;
     _trailClock = 0;

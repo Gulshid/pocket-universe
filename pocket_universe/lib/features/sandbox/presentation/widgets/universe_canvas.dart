@@ -90,16 +90,18 @@ class _UniverseCanvasState
 
           child: SizedBox.expand(
             child: ClipRect(
-              child: CustomPaint(
-                painter: SpaceBackgroundPainter(),
-                foregroundPainter: UniversePainter(
+              child: Stack(fit: StackFit.expand, children: [
+                RepaintBoundary(child: CustomPaint(painter: SpaceBackgroundPainter())),
+                RepaintBoundary(child: CustomPaint(
+                painter: UniversePainter(
                   bodies: bodies,
                   visualization: visualization,
                   camera: camera,
                   selectedBodyId: selectedId,
                   trails: simulation.showTrails ? simulation.trails : const {},
                 ),
-              ),
+              )),
+              ]),
             ),
           ),
         );

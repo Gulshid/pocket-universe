@@ -1,3 +1,6 @@
+import 'dart:async';
+import '../../../saved_worlds/presentation/persistence_provider.dart';
+import '../../../saved_worlds/presentation/saved_worlds_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../widgets/visualization_sheet.dart';
@@ -22,13 +25,21 @@ class _SandboxScreenState extends ConsumerState<SandboxScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final Ticker _ticker;
   Duration? _previous;
+  Timer? _autosaveTimer;
+  Future<void> _saveSession() async {
+    try { await ref.read(persistenceProvider).autosave(); }
+    catch (e) { if (mounted) storageMessage(context, 'Autosave failed: $e'); }
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _ticker = createTicker(_onTick)..start();
+    _autosaveTimer = Timer.periodic(const Duration(seconds: 15), (_) { if (mounted && _ticker.isActive && ModalRoute.of(context)?.isCurrent == true) unawaited(_saveSession()); });
   }
   void _onTick(Duration elapsed) {
+    if (ModalRoute.of(context)?.isCurrent != true) { _previous = null; return; }
     final previous = _previous;
     _previous = elapsed;
     if (previous == null) return;
@@ -41,6 +52,7 @@ class _SandboxScreenState extends ConsumerState<SandboxScreen>
       _previous = null;
       if (!_ticker.isActive) _ticker.start();
     } else {
+      unawaited(_saveSession());
       _ticker.stop();
       _previous = null;
     }
@@ -48,24 +60,30 @@ class _SandboxScreenState extends ConsumerState<SandboxScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _autosaveTimer?.cancel();
     _ticker.dispose();
     super.dispose();
   }
   @override
   Widget build(BuildContext context) {
     final hasSelection = ref.watch(selectedBodyProvider.select((body) => body != null));
-    return Scaffold(
-      appBar: AppBar(title: const Text('Universe Sandbox'), leading: IconButton(icon: const Icon(Icons.home_outlined), tooltip: 'Home', onPressed: () { ref.read(simulationProvider.notifier).pause(); context.go('/'); }), actions: [
+    return PopScope(
+      onPopInvokedWithResult: (didPop, result) { if (didPop) unawaited(_saveSession()); },
+      child: Scaffold(
+      appBar: AppBar(title: const Text('Universe Sandbox'), leading: IconButton(icon: const Icon(Icons.home_outlined), tooltip: 'Home', onPressed: () async { ref.read(simulationProvider.notifier).pause(); await _saveSession(); if (context.mounted) context.go('/'); }), actions: [
+        IconButton(icon: const Icon(Icons.save_outlined), tooltip: 'Save universe', onPressed: () { ref.read(simulationProvider.notifier).pause(); unawaited(saveCurrentWorld(context, ref)); }),
         IconButton(icon: const Icon(Icons.tune), tooltip: 'Visualization', onPressed: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => const VisualizationSheet())),
         IconButton(tooltip: 'Add body', icon: const Icon(Icons.add_circle_outline),
           onPressed: () => WorldBuilder.edit(context, ref)),
         PopupMenuButton<String>(onSelected: (value) {
+          if (value == 'saved') { ref.read(simulationProvider.notifier).pause(); context.push('/saved'); }
           if (value == 'experiments') { ref.read(simulationProvider.notifier).pause(); context.push('/experiments'); }
           if (value == 'restart') ref.read(simulationProvider.notifier).restartWorld();
           if (value == 'browse') WorldBuilder.browse(context, ref);
           if (value == 'clear') WorldBuilder.clear(context, ref);
           if (value == 'reset') WorldBuilder.reset(context, ref);
         }, itemBuilder: (_) => const [
+          PopupMenuItem(value: 'saved', child: Text('Saved worlds')),
           PopupMenuItem(value: 'experiments', child: Text('Experiments')),
           PopupMenuItem(value: 'restart', child: Text('Restart loaded preset')),
           PopupMenuItem(value: 'browse', child: Text('Body list')),
@@ -89,6 +107,6 @@ class _SandboxScreenState extends ConsumerState<SandboxScreen>
             padding: EdgeInsets.fromLTRB(12, 4, 12, 4), child: BodyInfoPanel())),
         const Padding(padding: EdgeInsets.fromLTRB(12, 4, 12, 8), child: SimulationControls()),
       ])),
-    );
+    ));
   }
 }
