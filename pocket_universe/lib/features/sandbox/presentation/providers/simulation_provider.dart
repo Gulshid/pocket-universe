@@ -30,6 +30,19 @@ class SimulationNotifier extends Notifier<SimulationState> {
   @override
   SimulationState build() => const SimulationState();
 
+  void pause() => state = state.copyWith(running: false);
+  void invalidateTrail(String id) {
+    final trails = Map<String, List<Offset>>.of(state.trails)..remove(id);
+    state = state.copyWith(trails: Map.unmodifiable(trails));
+  }
+  void clearWorld() {
+    _accumulator = 0;
+    _trailClock = 0;
+    ref.read(universeProvider.notifier).clearUniverse();
+    ref.read(selectionProvider.notifier).clearSelection();
+    ref.read(cameraProvider.notifier).resetCamera();
+    state = const SimulationState();
+  }
   void toggleRunning() => state = state.copyWith(running: !state.running);
   void setSpeed(double speed) => state = state.copyWith(speed: speed.clamp(0.25, 4).toDouble());
   void toggleTrails() => state = state.copyWith(showTrails: !state.showTrails);
