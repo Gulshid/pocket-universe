@@ -71,7 +71,7 @@ class WorldBuilder {
   static Future<void> clear(BuildContext context, WidgetRef ref) async {
     ref.read(simulationProvider.notifier).pause();
     final yes = await _confirm(context, 'Create an empty universe?',
-      'All current bodies and trails will be removed. Saving worlds arrives in Phase 6.');
+      'All current bodies and trails will be removed. Save your world first if you want to keep it.');
     if (!context.mounted || !yes) return;
     ref.read(simulationProvider.notifier).clearWorld();
   }

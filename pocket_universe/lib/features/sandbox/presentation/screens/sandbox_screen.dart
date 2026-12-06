@@ -78,11 +78,17 @@ class _SandboxScreenState extends ConsumerState<SandboxScreen>
         PopupMenuButton<String>(onSelected: (value) {
           if (value == 'saved') { ref.read(simulationProvider.notifier).pause(); context.push('/saved'); }
           if (value == 'experiments') { ref.read(simulationProvider.notifier).pause(); context.push('/experiments'); }
-          if (value == 'restart') ref.read(simulationProvider.notifier).restartWorld();
+          if (value == 'guide') { ref.read(simulationProvider.notifier).pause(); context.push('/guide'); }
+          if (value == 'restart') {
+            final controller = ref.read(simulationProvider.notifier);
+            controller.pause();
+            showDialog<bool>(context: context, builder: (c) => AlertDialog(title: const Text('Restart loaded world?'), content: const Text('Current edits and motion will be discarded.'), actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Restart'))])).then((ok) { if (mounted && ok == true) controller.restartWorld(); });
+          }
           if (value == 'browse') WorldBuilder.browse(context, ref);
           if (value == 'clear') WorldBuilder.clear(context, ref);
           if (value == 'reset') WorldBuilder.reset(context, ref);
         }, itemBuilder: (_) => const [
+          PopupMenuItem(value: 'guide', child: Text('User guide')),
           PopupMenuItem(value: 'saved', child: Text('Saved worlds')),
           PopupMenuItem(value: 'experiments', child: Text('Experiments')),
           PopupMenuItem(value: 'restart', child: Text('Restart loaded preset')),

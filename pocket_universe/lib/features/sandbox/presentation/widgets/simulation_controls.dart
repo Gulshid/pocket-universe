@@ -9,13 +9,14 @@ class SimulationControls extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(simulationProvider);
     final controller = ref.read(simulationProvider.notifier);
+    final speeds = <double>{0.25, 0.5, 1.0, 2.0, 4.0, state.speed}.toList()..sort();
     return Material(
       color: const Color(0xFF141E32),
       borderRadius: BorderRadius.circular(14),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Row(children: [
+          Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
             IconButton(tooltip: state.running ? 'Pause' : 'Play',
               onPressed: controller.toggleRunning,
               icon: Icon(state.running ? Icons.pause : Icons.play_arrow)),
@@ -31,9 +32,8 @@ class SimulationControls extends ConsumerWidget {
             IconButton(tooltip: state.showTrails ? 'Hide trails' : 'Show trails',
               onPressed: controller.toggleTrails,
               icon: Icon(Icons.timeline, color: state.showTrails ? const Color(0xFF22D3EE) : Colors.white54)),
-            const Spacer(),
             DropdownButton<double>(value: state.speed, isDense: true,
-              items: [for (final speed in [0.25, 0.5, 1.0, 2.0, 4.0])
+              items: [for (final speed in speeds)
                 DropdownMenuItem(value: speed, child: Text('${speed}x'))],
               onChanged: (value) { if (value != null) controller.setSpeed(value); }),
           ]),
