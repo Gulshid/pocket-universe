@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/celestial_body.dart';
 import '../../domain/enums/celestial_body_type.dart';
+import '../providers/camera_provider.dart';
 
 class UniversePainter extends CustomPainter {
   final List<CelestialBody> bodies;
+  final CameraState camera;
 
   UniversePainter({
     required this.bodies,
+    required this.camera,
   });
 
   @override
@@ -17,9 +20,17 @@ class UniversePainter extends CustomPainter {
       size.height / 2,
     );
 
-    for (final body in bodies) {
-      final position = center + Offset(body.x, body.y);
+    canvas.save();
 
+    canvas.translate(
+      center.dx + camera.offset.dx,
+      center.dy + camera.offset.dy,
+    );
+
+    canvas.scale(camera.zoom);
+
+    for (final body in bodies) {
+      final position = Offset(body.x, body.y);
       final color = Color(body.colorValue);
 
       // Star glow
@@ -38,7 +49,7 @@ class UniversePainter extends CustomPainter {
         );
       }
 
-      // Celestial body gradient
+      // Body gradient
       final bodyPaint = Paint()
         ..shader = RadialGradient(
           center: const Alignment(-0.4, -0.4),
@@ -64,9 +75,9 @@ class UniversePainter extends CustomPainter {
       final textPainter = TextPainter(
         text: TextSpan(
           text: body.name,
-          style: const TextStyle(
+          style: TextStyle(
             color: Colors.white70,
-            fontSize: 11,
+            fontSize: 11 / camera.zoom,
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -76,16 +87,24 @@ class UniversePainter extends CustomPainter {
         canvas,
         Offset(
           position.dx - textPainter.width / 2,
-          position.dy + body.radius + 8,
+          position.dy +
+              body.radius +
+              (8 / camera.zoom),
         ),
       );
+
+      textPainter.dispose();
     }
+
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(
     covariant UniversePainter oldDelegate,
   ) {
-    return oldDelegate.bodies != bodies;
+    return oldDelegate.bodies != bodies ||
+        oldDelegate.camera.offset != camera.offset ||
+        oldDelegate.camera.zoom != camera.zoom;
   }
 }
